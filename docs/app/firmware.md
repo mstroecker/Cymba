@@ -2,8 +2,9 @@
 
 How Cymba reads the firmware version from the device information packet, keeps it,
 and shows it (#161). The packet and how field 10 packs the version are the pods':
-[protocol/aap/device-info.md](../protocol/aap/device-info.md). The version's layout is read
-off one value; the app's Firmware row has run against the fake world only.
+[protocol/aap/device-info.md](../protocol/aap/device-info.md). The version's layout was
+read off one value and held on a second firmware; the Firmware row showed that one on a
+Pro 3 (2026-12-14), and the rest of it has run against the fake world only.
 
 ## Each field on its own
 
@@ -54,9 +55,9 @@ How the fake pods send the packet:
 
 ## Hardware checks
 
-- On the Pro 3: the Firmware row shows `9A348`, matching the iPhone's Version; it stays
-  after the pair disconnects; it shows "Unknown", insensitive, before the pair's first
-  connection in a run.
+- On the Pro 3: the Firmware row stays after the pair disconnects; it shows "Unknown",
+  insensitive, before the pair's first connection in a run. That it shows the iPhone's
+  Version was seen there: `9B47` on both (2026-12-14, #161).
 
 The checks of the packet itself:
 [protocol/aap/device-info.md](../protocol/aap/device-info.md#open-questions).

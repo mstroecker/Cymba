@@ -19,7 +19,7 @@ LinuxPods: updating from it keeps your keys, last readings and settings
 
 <p align="center">
   <img src="docs/images/control.png" alt="Cymba window on the Control page: battery levels for both pods, worn in the ears, and the case, the connection status, the Noise Control modes with Noise Cancellation selected, and Conversation Awareness switched on" width="360">
-  <img src="docs/images/preferences.png" alt="Cymba window with Preferences open over the Control page: the General group with Auto-connect not available yet and switches for battery notifications, nearby notifications and pausing when a pod is taken out, and the Development group listing the connected AirPods Pro 3" width="360">
+  <img src="docs/images/preferences.png" alt="Cymba window with Preferences open over the Control page: the General group with Auto-connect not available yet and switches for battery notifications, nearby notifications, pausing when a pod is taken out and the AirPods microphone, and the Development group listing the connected AirPods Pro 3" width="360">
 </p>
 
 > [!WARNING]
@@ -67,8 +67,8 @@ own. This is the only channel that can *send* commands.
 | Key retrieval - IRK and encryption key - which identifies the pair over BLE | ✅ |
 | Noise control - Transparency, Adaptive, ANC, Off | ✅ |
 | Conversation Awareness | ✅ |
-| Device rename - the pods' own name, which they report to a host as it connects | 🚧 |
-| Firmware version, as the iPhone shows it | 🚧 |
+| Device rename - the pods' own name, which they report to a host as it connects | ✅ |
+| Firmware version, as the iPhone shows it | ✅ |
 | Microphone, as an input on PipeWire, with the music staying in stereo - experimental, off by default | 🚧 |
 | Press-and-hold gesture configuration | 📋 |
 | Personalized and adaptive volume | 📋 |
@@ -86,16 +86,15 @@ The Name row in the window's Info group renames the pods: the name they give eve
 host, up to 127 bytes. The app shows the new name at once and the rest of this computer
 once the pair connects again - unless you named the pair in GNOME Settings, which GNOME,
 the device switcher and the notifications keep showing. Apple devices keep the name they
-have. The packet is confirmed on a Pro 3 (#160); the window's rename is still to be
-checked on a pair. See [`docs/app/names.md`](docs/app/names.md).
+have. The packet is confirmed on a Pro 3 (#160). See [`docs/app/names.md`](docs/app/names.md).
 
 Below it the Model and Color rows show what the pair's advertisements say it is:
 "Unknown" until one is heard, and again once the last one is a day old while the pair
 is not connected. The Firmware row shows the firmware version as the iPhone shows it,
-such as `9A348`. The version reads "Unknown" until the pair has connected since the app
+such as `9B47`. The version reads "Unknown" until the pair has connected since the app
 started. It stays on show after the pair disconnects, until the app quits. How the
-version is packed was read off one firmware (2026-11-02), to be confirmed at the next
-update, and the row is still to be checked on a pair (#161). See [`docs/app/firmware.md`](docs/app/firmware.md).
+version is packed was read off one firmware (2026-11-02) and held at the next update: a
+Pro 3 showed `9B47`, as the iPhone did (2026-12-14, #161). See [`docs/app/firmware.md`](docs/app/firmware.md).
 
 The AirPods' microphone, with a switch in Preferences: off by default, as it is
 experimental. On, and with a pair connected, an "AirPods Microphone" input appears and is
@@ -106,7 +105,9 @@ Awareness is turned off while you record, and on again after. After each recordi
 switches the AirPods' audio off and back, as one pod went silent after a recording
 otherwise: the music pauses for a moment and plays again once the AirPods' audio is back;
 if it does not come back, the music stays paused rather than play from the laptop. It
-needs PipeWire and FFmpeg's libavcodec on the system. Not yet tried on a pair (#209); see
+needs PipeWire and FFmpeg's libavcodec on the system. A recording worked on a Pro 3
+(2026-12-14, #214), though quietly: the input's volume was raised to 150%. The rest is
+still to be checked (#209); see
 [`docs/app/mic.md`](docs/app/mic.md).
 
 ### Linux integration
@@ -121,9 +122,9 @@ needs PipeWire and FFmpeg's libavcodec on the system. Not yet tried on a pair (#
 | Native libadwaita interface following the GNOME HIG | ✅ |
 | Low battery notifications, at 20% and 5% as UPower's defaults, with a switch in Preferences | ✅ |
 | Preferences kept across restarts, in the XDG config directory | ✅ |
-| Media paused when a pod is taken out, and played again once it is back, with a switch in Preferences | 🚧 |
-| Connecting a known pair from the window, from a banner at its top | 🚧 |
-| A notification with a Connect button when a known pair is back nearby, out of its case and not connected, with a switch in Preferences | 🚧 |
+| Media paused when a pod is taken out, and played again once it is back, with a switch in Preferences | ✅ |
+| Connecting a known pair from the window, from a banner at its top | ✅ |
+| A notification with a Connect button when a known pair is back nearby, out of its case and not connected, with a switch in Preferences | ✅ |
 
 Taking a pod out of an ear pauses every media player that is playing, and putting it
 back plays them again, as on an iPhone - for a pair connected here, while audio plays to
@@ -131,7 +132,7 @@ it, so a call is left alone (assumed, not checked yet). With both taken out, it 
 again once both are back; with one pod worn and the other in the case, taking the worn
 one out pauses too. A pod put in the case forgets the pause, and a player you played or
 stopped meanwhile is left as you left it. The switch in Preferences is on by default.
-Not yet tried on a pair (#167); see [`docs/app/media-pause.md`](docs/app/media-pause.md).
+See [`docs/app/media-pause.md`](docs/app/media-pause.md).
 
 A pair the app knows that is not connected to this computer - heard in its case, or worn
 while on a phone - shows a banner at the top of the window, "Your AirPods are not
@@ -223,9 +224,9 @@ Download the tarball for your architecture from
 [Releases](https://github.com/mstroecker/Cymba/releases), then:
 
 ```bash
-tar -xzf cymba-0.5.0-x86_64-linux.tar.gz
-cymba-0.5.0-x86_64-linux/install.sh              # same as make install below
-cymba-0.5.0-x86_64-linux/install.sh --uninstall
+tar -xzf cymba-0.6.0-x86_64-linux.tar.gz
+cymba-0.6.0-x86_64-linux/install.sh              # same as make install below
+cymba-0.6.0-x86_64-linux/install.sh --uninstall
 ```
 
 The release binaries need glibc 2.39 or newer besides the runtime libraries listed under

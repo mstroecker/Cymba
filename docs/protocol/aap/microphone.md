@@ -331,6 +331,20 @@ by hand brought both back. In other runs of that probe the music came back on bo
 pods 3-5 s after the switch. The committed probe, which waits for a new transport and
 switches again while A2DP does not play, has no run recorded here.
 
+### In the app (2026-12-14)
+
+Not a probe run: the app's own stream (#214) on a Pro 3, firmware `9B47`, started four
+times within about 80 minutes, the app restarted between.
+
+- **The answer to the start** came 0.08 s, 0.27 s and 0.28 s after it three times. Once it
+  came 16.6 s after it: the app had quit, sending the stop, 5 s before that start.
+- **Once the pods answered `Started` and the decoded audio was silence** for the two
+  minutes it was left running, with no decoder error. That start came a few seconds after
+  the app before it had quit. Whether audio packets came was not looked at. After another
+  restart audio came.
+- **The level is low.** Two recordings of 4 to 5 s peaked at 1 863 and 2 683 of 32 768.
+  Speech was heard, and was loud enough for the user with the PipeWire source at 150%.
+
 ## Open questions
 
 - What the start's payload selects, and whether other values give another rate, frame
@@ -347,6 +361,9 @@ switches again while A2DP does not play, has no run recorded here.
 - Whether an audio packet ever runs past 1 KB, as LibrePods' 4096-byte receive buffer
   suggests; the largest seen was 353 bytes.
 - Whether the samples played at 64 kHz sound right.
+- Why a start the pods answered with `Started` once gave silence, and why an answer once
+  took 16.6 s: whether a start soon after a stop does either.
+- Whether the level is as low on Apple's devices, and what gain they apply.
 - What the stream does when A2DP stops, when a pod leaves an ear or goes into the case,
   and when the session closes without a stop.
 - Whether the noise control mode can be set while the microphone runs.

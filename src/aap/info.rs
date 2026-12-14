@@ -17,8 +17,8 @@
 //! Where each comes from: the name's place was seen on a Pro 3 and a Pro 2
 //! (USB-C), and a rename's name came back in it (#160). Field 10 held
 //! `9442752` on both on 2026-11-02, when the iPhone showed `9A348` for both;
-//! how [`FirmwareVersion`] reads it is ours, read off that one value, and
-//! waits for the next firmware update to be confirmed (#161).
+//! how [`FirmwareVersion`] reads it is ours, read off that value, and held on
+//! the Pro 3's next firmware, `9B47` (#161).
 
 use crate::aap::message;
 
@@ -99,8 +99,8 @@ pub enum InfoParseError {
 /// | 0-3 | suffix letter, `a` = 1, none for 0 | none |
 ///
 /// Ours, read off one value seen on two pairs on 2026-11-02, not the
-/// dissector's (it prints the field as a string) and not confirmed by a
-/// second firmware (#161). The low nibble is a guess on top: Apple's beta
+/// dissector's (it prints the field as a string); a second firmware
+/// confirmed the letter and the build (#161). The low nibble is a guess: Apple's beta
 /// builds end in a lowercase letter, and LibrePods quotes `8454371` for the
 /// field, `0x8100E3`, which reads `8B14c` so - no release known, so maybe a
 /// beta. Bits 20 and up are taken as the major's - a guess as well - so
@@ -292,11 +292,14 @@ mod tests {
         );
     }
 
-    /// The one value seen, as the iPhone showed it: `0x9015C0`.
+    /// The two values seen, as the iPhone showed them: `0x9015C0` and
+    /// `0x9102F0`.
     #[test]
     fn the_version_seen_reads_as_the_iphone_shows_it() {
         assert_eq!(version(9_442_752), "9A348");
         assert_eq!(version(0x0090_15C0), "9A348");
+        assert_eq!(version(9_503_472), "9B47");
+        assert_eq!(version(0x0091_02F0), "9B47");
     }
 
     /// Each part where the layout puts it: the major from bit 20 up, the
