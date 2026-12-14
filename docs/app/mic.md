@@ -209,6 +209,11 @@ FFmpeg of the app's own.
   range shares; a newer major is not tried until checked.
 - **Opened with the microphone's AudioSpecificConfig** as the codec's extradata. One that
   does not open makes the microphone unavailable, with the reason in Preferences.
+- **Told the AudioSpecificConfig's sample rate,** 48 kHz, as the context's `ar` option
+  after the parameters are copied. The decoder opens without it and takes no rate from the
+  AudioSpecificConfig: its frames then carry none, and FFmpeg refuses each as "An invalid
+  frame was output by a decoder", so the source plays silence. An option, not a field, so
+  the context's layout is not relied on. So on FFmpeg 9.0.2 and 9.1.
 
 ## The PipeWire side
 

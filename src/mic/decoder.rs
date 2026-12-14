@@ -23,6 +23,11 @@ pub const NEWEST_MAJOR: u32 = 63;
 /// `AV_INPUT_BUFFER_PADDING_SIZE` in every major tried.
 const PADDING: usize = 64;
 
+/// The sample rate the AudioSpecificConfig gives. The decoder is told it:
+/// it opens without, and then puts out frames with no rate, which FFmpeg
+/// itself refuses.
+const CONFIG_RATE: i64 = 48_000;
+
 /// `AVERROR(EAGAIN)`: no frame yet, or no more.
 const AVERROR_EAGAIN: c_int = -11;
 
@@ -77,6 +82,7 @@ struct Api {
     frame_free: unsafe extern "C" fn(*mut *mut Frame),
     frame_unref: unsafe extern "C" fn(*mut Frame),
     mallocz: unsafe extern "C" fn(usize) -> *mut c_void,
+    opt_set_int: unsafe extern "C" fn(*mut c_void, *const c_char, i64, c_int) -> c_int,
     free: unsafe extern "C" fn(*mut c_void),
 }
 
@@ -111,6 +117,7 @@ fn load(name: &str) -> Result<Api> {
         frame_free: symbol!("av_frame_free"),
         frame_unref: symbol!("av_frame_unref"),
         mallocz: symbol!("av_mallocz"),
+        opt_set_int: symbol!("av_opt_set_int"),
         free: symbol!("av_free"),
     };
     // The functions point into the library: it is never unloaded.
@@ -221,6 +228,12 @@ impl Decoder {
             if copied < 0 {
                 bail!("FFmpeg did not take the AudioSpecificConfig ({copied})");
             }
+            // After the parameters, which copy their own unset rate over it;
+            // as an option, so the context's layout is not relied on.
+            let rated = (api.opt_set_int)(self.context, c"ar".as_ptr(), CONFIG_RATE, 0);
+            if rated < 0 {
+                bail!("FFmpeg did not take the sample rate ({rated})");
+            }
             let opened = (api.open2)(self.context, codec, std::ptr::null_mut());
             if opened < 0 {
                 bail!("FFmpeg's aac decoder did not open for AAC-ELD ({opened})");
@@ -305,6 +318,30 @@ impl Drop for Decoder {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// An AAC-ELD frame libfdk-aac encoded to the microphone's
+    /// AudioSpecificConfig: a 440 Hz tone.
+    const TONE_FRAME: [u8; 59] = [
+        0x8B, 0x7A, 0xD0, 0xC6, 0x11, 0x03, 0x9F, 0xD5, 0xFC, 0xFD, 0xF8, 0xAA, 0xCA, 0xA4, 0xA9,
+        0x56, 0xE2, 0x16, 0xB0, 0x40, 0x7E, 0x99, 0xEA, 0x1A, 0x3B, 0xEF, 0xC4, 0xF1, 0x77, 0x2E,
+        0x5F, 0xDC, 0x76, 0x57, 0xE5, 0xEC, 0x50, 0x4A, 0x05, 0xB1, 0x87, 0xFF, 0xDF, 0x8D, 0xD7,
+        0x10, 0x7B, 0xB7, 0x4A, 0xD0, 0x32, 0x84, 0x42, 0x9F, 0x74, 0x82, 0x14, 0xB4, 0xA0,
+    ];
+
+    /// With a libavcodec on the machine, a real frame decodes to a frame's
+    /// worth of samples.
+    #[test]
+    fn decodes_a_real_frame() {
+        let Ok(mut decoder) = Decoder::new() else {
+            eprintln!("no libavcodec here");
+            return;
+        };
+        let mut out = Vec::new();
+        decoder
+            .decode(&TONE_FRAME, &mut out)
+            .expect("the frame decodes");
+        assert_eq!(out.len(), crate::aap::mic::FRAME_SAMPLES);
+    }
 
     /// With a libavcodec on the machine, its decoder opens with the
     /// microphone's AudioSpecificConfig, and bytes that are no AAC-ELD frame
