@@ -49,7 +49,7 @@ experimental, the AirPods' microphone as an input with the music staying in ster
   firmware, and held at the next update: a Pro 3 showed `9B47`, as the iPhone did (#161).
 - **The microphone over AAP:** the packets, the AAC-ELD audio and what the pods do to
   A2DP around them, from runs on a Pro 3 (#211).
-- **New screenshots** of the Control page and Preferences in the README.
+- **A new screenshot** of Preferences in the README.
 
 ## [0.5.0] - 2026-11-07
 
