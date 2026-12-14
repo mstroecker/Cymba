@@ -77,19 +77,25 @@ The pods' own name, the one BlueZ shows as `Device1.Name`. See [`rename.md`](ren
 ## The firmware version: field 10
 
 The iPhone's Version is field 10, packed. Field 10, the dissector's Marketing Version,
-held `9442752` = `0x9015C0` on both pairs on 2026-11-02, when the iPhone showed `9A348`
-as the Version of both (#161). Read as nibbles, it is `9A348`:
+held two values so far (#161):
 
-| bits | | `0x9015C0` |
-|---|---|---|
-| 20 and up | major version - past 9, a guess | `9` |
-| 16-19 | letter, `A` = 0 | `A` |
-| 4-15 | build, in decimal | `0x15C` = `348` |
-| 0-3 | suffix letter, `a` = 1, none for 0 - a guess | `0` |
+- `9442752` = `0x9015C0` on both pairs on 2026-11-02, when the iPhone showed `9A348` as
+  the Version of both.
+- `9503472` = `0x9102F0` on the Pro 3 on 2026-12-14, after a firmware update, when the
+  iPhone showed `9B47`.
 
-That is one value, seen on two pairs, and the layout is ours, read off that value: not
-the dissector's - it prints the field as a string - and not confirmed by a second
-firmware. Two parts of it are guesses on top:
+Read as nibbles, they are `9A348` and `9B47`:
+
+| bits | | `0x9015C0` | `0x9102F0` |
+|---|---|---|---|
+| 20 and up | major version - past 9, a guess | `9` | `9` |
+| 16-19 | letter, `A` = 0 | `A` | `B` |
+| 4-15 | build, in decimal | `0x15C` = `348` | `0x02F` = `47` |
+| 0-3 | suffix letter, `a` = 1, none for 0 - a guess | `0` | `0` |
+
+The layout is ours, read off the first value: not the dissector's, which prints the field
+as a string. The second firmware confirmed the letter and the build. Two parts of it are
+still guesses:
 
 - **The low nibble** is unknown. Read as a lowercase suffix letter, `a` for 1, as Apple's
   beta builds end in one; nothing for 0, as here. LibrePods' doc quotes `8454371` for the
@@ -109,8 +115,13 @@ case. The string `9A348` was nowhere in a fresh `0x1D` from the Pro 3 that day, 
 the rest of that session's startup dump (38 packets, searched as ASCII and UTF-16). Field
 10 held `9442752` on both pairs (#161).
 
+### The firmware version after an update (2026-12-14)
+
+After a firmware update the Pro 3 reported `9503472` in field 10, and the iPhone showed
+**`9B47`** as its Version (#161). The Pro 2 (USB-C) was not looked at.
+
 ## Open questions
 
-- At the next firmware update on either pair: field 10 against the iPhone's Version - the layout above, and what the low nibble holds, if anything.
+- What the low nibble of field 10 holds, if anything: it was 0 on both firmwares seen. And how a major version past 9 is packed.
 - While another host holds the pods: how long `0x1D` waits with the rest of the startup dump, and whether it comes at all - see [`rename.md`](rename.md#open-questions).
 - What fields 6 and 7 hold, which LibrePods marks with "(?)", and the binary bytes after field 10.

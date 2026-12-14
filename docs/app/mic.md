@@ -1,9 +1,10 @@
 # The microphone
 
 How Cymba offers the AirPods' microphone over AAP as an input on PipeWire, "AirPods
-Microphone", while A2DP plays on in stereo (#209). Experimental and off by default. None
-of it has run on a pair yet: it has run against the fake world, in the pipeline tests,
-and against a PipeWire daemon of a test's own ([Hardware checks](#hardware-checks)). The
+Microphone", while A2DP plays on in stereo (#209). Experimental and off by default. On a
+Pro 3 a recording from the source carried speech (2026-12-14, #214); the rest has run only
+against the fake world, in the pipeline tests, and against a PipeWire daemon of a test's
+own ([Hardware checks](#hardware-checks)). The
 packets, the audio and what the pods do around them are in
 [protocol/aap/microphone.md](../protocol/aap/microphone.md); PipeWire's side is in
 [protocol/linux/desktop.md](../protocol/linux/desktop.md#pipewire).
@@ -310,6 +311,11 @@ On a Pro 3, with the switch on and music playing over A2DP:
 - Recording from it - GNOME Sound Recorder, a call in a browser - starts the microphone
   within about half a second, and the music plays on in stereo on both pods.
 - The recording sounds right at 64 kHz: speech at its pitch and speed.
+- The recording's level: speech was quiet on a Pro 3, and the source's volume was raised
+  to 150% to hear it well (2026-12-14). Whether the app should raise it.
+- A relaunch while something records: once the source stayed silent though the pods had
+  answered the start, and once the answer took 17 s
+  ([protocol/aap/microphone.md](../protocol/aap/microphone.md#in-the-app-2026-12-14)).
 - Conversation Awareness, on before, is off while recording and on again after.
 - Whether the pods report the setting (`0x28`) after it is turned off for the stream: a
   late report of on would read as the user's, and leave it off after the stream.
