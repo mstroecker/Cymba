@@ -2,6 +2,55 @@
 
 User-facing changes in each release.
 
+## [0.6.0] - 2026-12-14
+
+The first release as Cymba, the app's new name; connecting a known pair from the window
+and from a notification; the pair's model and color beside its name and firmware; and,
+experimental, the AirPods' microphone as an input with the music staying in stereo.
+
+### Features
+
+- **LinuxPods is now Cymba:** the name was one syllable from LibrePods, and carried a
+  platform name GNOME's naming guidelines advise against. The binary is `cymba`, the app
+  ID `io.github.mstroecker.Cymba`, and the release files `cymba-...`. Your keys, last
+  readings and settings move over at the first start, from `~/.local/share/linuxpods` and
+  `~/.config/linuxpods` to the `cymba` names, and `install.sh` stops and removes a
+  LinuxPods install, so the two never run side by side.
+- **Connect from the window:** a pair the app knows that is not connected to this
+  computer - heard in its case, or worn while on a phone - shows a banner at the top of
+  the window, whose Connect button asks Bluetooth to connect it. It takes the AirPods
+  from an iPhone, which gives them up. While both pods charge in the case the banner says
+  so, and Connect waits until a pod is out (#195, #204, #206).
+- **A notification when your AirPods are back nearby:** when a known pair that is not
+  connected here returns - after half an hour unheard, after the computer wakes, or when
+  a pod comes out of the case - a notification offers a Connect button. It waits while
+  the session is locked or idle. A switch in Preferences turns it off; it is on by
+  default (#196).
+- **Model and color in the Info group,** as rows between Name and Firmware, rather than a
+  line above the status text.
+- **The AirPods' microphone, experimental:** a switch in Preferences, off by default,
+  offers an "AirPods Microphone" input on PipeWire and makes it the default while a pair
+  is connected. It runs only while an app records, and the music plays on in stereo,
+  where a Bluetooth headset profile would drop it to mono. After each recording the app
+  switches the AirPods' audio off and back, so the music pauses for a moment. It needs
+  PipeWire and FFmpeg's libavcodec, and the recording is quiet: raise the input's volume
+  if you need to (#209, #214).
+
+### Fixes
+
+- **A pod alone in the case** with the other one worn no longer shows both pods as
+  charging.
+- **Flatpak:** the sandbox reaches logind and media players, which the nearby
+  notification and the pause on a pod taken out need.
+
+### Documentation
+
+- **Firmware version confirmed:** how the pods pack the version was read off one
+  firmware, and held at the next update: a Pro 3 showed `9B47`, as the iPhone did (#161).
+- **The microphone over AAP:** the packets, the AAC-ELD audio and what the pods do to
+  A2DP around them, from runs on a Pro 3 (#211).
+- **New screenshots** of the Control page and Preferences in the README.
+
 ## [0.5.0] - 2026-11-07
 
 Media paused when you take a pod out; other Bluetooth devices left free to reconnect;
