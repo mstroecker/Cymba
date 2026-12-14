@@ -8,7 +8,7 @@
 use std::ffi::{c_char, c_int, c_uint, c_void};
 use std::sync::OnceLock;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, bail, ensure};
 use libloading::Library;
 
 use crate::aap::mic::AUDIO_SPECIFIC_CONFIG;
@@ -231,9 +231,7 @@ impl Decoder {
             // After the parameters, which copy their own unset rate over it;
             // as an option, so the context's layout is not relied on.
             let rated = (api.opt_set_int)(self.context, c"ar".as_ptr(), CONFIG_RATE, 0);
-            if rated < 0 {
-                bail!("FFmpeg did not take the sample rate ({rated})");
-            }
+            ensure!(rated >= 0, "FFmpeg did not take the sample rate ({rated})");
             let opened = (api.open2)(self.context, codec, std::ptr::null_mut());
             if opened < 0 {
                 bail!("FFmpeg's aac decoder did not open for AAC-ELD ({opened})");
@@ -332,13 +330,9 @@ mod tests {
     /// worth of samples.
     #[test]
     fn decodes_a_real_frame() {
-        let Ok(mut decoder) = Decoder::new() else {
-            eprintln!("no libavcodec here");
-            return;
-        };
+        let Ok(mut aac) = Decoder::new() else { return };
         let mut out = Vec::new();
-        decoder
-            .decode(&TONE_FRAME, &mut out)
+        aac.decode(&TONE_FRAME, &mut out)
             .expect("the frame decodes");
         assert_eq!(out.len(), crate::aap::mic::FRAME_SAMPLES);
     }
