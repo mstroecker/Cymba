@@ -64,7 +64,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 # The microphone over AAP (#209), behind the `mic` feature: PipeWire, and
 # libavcodec loaded once the switch is first turned on (docs/app/mic.md).
 pipewire = { version = "0.10", optional = true, features = ["v0_3_49"] }
-libloading = { version = "0.8", optional = true }
+libloading = { version = "0.9", optional = true }
 
 # Test harness: AAP over a Unix socket, for a fake to answer (#68)
 tokio-seqpacket = { version = "0.9", optional = true }
